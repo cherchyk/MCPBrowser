@@ -38,6 +38,8 @@ When your AI agent needs to fetch a web page via browser:
 
 Both installation and `mcp.json` use `mcpbrowser@latest`. Enterprise registries can resolve that tag to the newest package currently allowed by their quarantine policy, and later MCP starts can pick up newer versions as they become available.
 
+The installer and generated launch commands include `--allow-remote=all` so npm 12 can download packages when your configured registry serves tarballs from a different hostname. This permits remote package URLs, including dependencies, for those invocations only; it does not change global npm settings or select a different registry. Use only with trusted download hosts and your organization's approval. Run **Configure MCPBrowser** to update an existing registration.
+
 ### Using with Your AI Agent
 
 Once configured, your AI agent (GitHub Copilot, Kiro Agent, Antigravity Agent, etc.) will automatically use MCPBrowser when it encounters auth/crawler blocks. You can also explicitly request it:

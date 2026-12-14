@@ -165,7 +165,7 @@ export function printHelp() {
   o('  CLI commands map 1:1 to MCP tools (fetch→browser_fetch_webpage, etc.).');
   o('');
   o(
-    '  { "mcpServers": { "mcpbrowser": { "command": "npx", "args": ["-y", "mcpbrowser@latest"] } } }',
+    '  { "mcpServers": { "mcpbrowser": { "command": "npx", "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"] } } }',
   );
   o('');
 }

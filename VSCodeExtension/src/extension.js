@@ -187,7 +187,7 @@ async function installMcpBrowser(_context, options = {}) {
       vscode.window.showInformationMessage('Installing MCPBrowser npm package...');
     }
 
-    await execPromise('npm install -g mcpbrowser@latest');
+    await execPromise('npm install -g --allow-remote=all mcpbrowser@latest');
 
     if (silent) {
       console.log('MCPBrowser: npm package installed successfully.');
@@ -241,8 +241,8 @@ async function configureMcpBrowser() {
     const isWindowsNonVSCode = process.platform === 'win32' && !isVSCode;
     const command = isWindowsNonVSCode ? 'cmd' : 'npx';
     const args = isWindowsNonVSCode
-      ? ['/c', 'npx', '-y', 'mcpbrowser@latest']
-      : ['-y', 'mcpbrowser@latest'];
+      ? ['/c', 'npx', '-y', '--allow-remote=all', 'mcpbrowser@latest']
+      : ['-y', '--allow-remote=all', 'mcpbrowser@latest'];
 
     // For non-VS Code editors, only spread properties they support.
     // Fields like `type` and `description` are VS Code-specific and cause

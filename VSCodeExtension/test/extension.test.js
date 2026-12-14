@@ -6,7 +6,7 @@ const osNative = require('os');
 const path = require('path');
 
 describe('Extension Tests', () => {
-  const TEST_VERSION = '1.10.111';
+  const TEST_VERSION = '1.10.112';
   let extension;
   let fsStub;
   let execPromiseStub;
@@ -465,7 +465,10 @@ describe('Extension Tests', () => {
       const result = await extension.installMcpBrowser({});
 
       assert.strictEqual(result, true);
-      assert.strictEqual(execPromiseStub.firstCall.args[0], 'npm install -g mcpbrowser@latest');
+      assert.strictEqual(
+        execPromiseStub.firstCall.args[0],
+        'npm install -g --allow-remote=all mcpbrowser@latest',
+      );
     });
 
     it('does not invoke sudo on non-Windows platforms', async () => {
@@ -476,7 +479,10 @@ describe('Extension Tests', () => {
 
       assert.strictEqual(await extension.installMcpBrowser({}, { silent: true }), true);
       assert.strictEqual(execPromiseStub.callCount, 1);
-      assert.strictEqual(execPromiseStub.firstCall.args[0], 'npm install -g mcpbrowser@latest');
+      assert.strictEqual(
+        execPromiseStub.firstCall.args[0],
+        'npm install -g --allow-remote=all mcpbrowser@latest',
+      );
     });
 
     it('should return false on installation error', async () => {
@@ -529,6 +535,55 @@ describe('Extension Tests', () => {
   });
 
   describe('configureMcpBrowser latest version', () => {
+    for (const appName of ['Visual Studio Code', 'Kiro', 'Antigravity']) {
+      for (const platform of ['win32', 'linux']) {
+        it(`allows remote tarballs for ${appName} on ${platform} while preserving user settings`, async () => {
+          vscodeStub.env.appName = appName;
+          processStub.platform = platform;
+          processStub.env = { APPDATA: 'C:\\Users\\test\\AppData\\Roaming' };
+          global.process = Object.assign({}, process, processStub);
+          const key = appName === 'Visual Studio Code' ? 'servers' : 'mcpServers';
+          const otherServer = { command: 'other-server' };
+          fsStub.promises.readFile.resolves(
+            JSON.stringify({
+              [key]: {
+                OtherServer: otherServer,
+                MCPBrowser: {
+                  command: 'npx',
+                  args: ['-y', 'mcpbrowser@latest'],
+                  env: { npm_config_registry: 'https://registry.example.test/npm/' },
+                  autoApprove: ['browser_fetch_webpage'],
+                },
+              },
+            }),
+          );
+          fsStub.promises.writeFile.resolves();
+
+          await extension.configureMcpBrowser();
+          fsStub.promises.readFile.resolves(fsStub.promises.writeFile.firstCall.args[1]);
+          await extension.configureMcpBrowser();
+
+          for (const [, content] of fsStub.promises.writeFile.args) {
+            const config = JSON.parse(content);
+            const entry = config[key].MCPBrowser;
+            const wrapped = platform === 'win32' && key === 'mcpServers';
+            assert.strictEqual(entry.command, wrapped ? 'cmd' : 'npx');
+            assert.deepStrictEqual(entry.args, [
+              ...(wrapped ? ['/c', 'npx'] : []),
+              '-y',
+              '--allow-remote=all',
+              'mcpbrowser@latest',
+            ]);
+            assert.deepStrictEqual(entry.env, {
+              npm_config_registry: 'https://registry.example.test/npm/',
+            });
+            assert.deepStrictEqual(entry.autoApprove, ['browser_fetch_webpage']);
+            assert.deepStrictEqual(config[key].OtherServer, otherServer);
+          }
+        });
+      }
+    }
+
     it('configures npx with latest and removes the old forced public registry', async () => {
       processStub.platform = 'win32';
       processStub.env = { APPDATA: 'C:\\Users\\test\\AppData\\Roaming' };
@@ -550,7 +605,11 @@ describe('Extension Tests', () => {
       await extension.configureMcpBrowser();
 
       const writtenConfig = JSON.parse(fsStub.promises.writeFile.firstCall.args[1]);
-      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, ['-y', 'mcpbrowser@latest']);
+      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, [
+        '-y',
+        '--allow-remote=all',
+        'mcpbrowser@latest',
+      ]);
       assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.env, { KEEP_ME: 'value' });
     });
 
@@ -567,7 +626,11 @@ describe('Extension Tests', () => {
 
       assert(fsStub.promises.mkdir.calledOnce);
       const writtenConfig = JSON.parse(fsStub.promises.writeFile.firstCall.args[1]);
-      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, ['-y', 'mcpbrowser@latest']);
+      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, [
+        '-y',
+        '--allow-remote=all',
+        'mcpbrowser@latest',
+      ]);
     });
 
     it('does not overwrite malformed JSON', async () => {
@@ -660,7 +723,11 @@ describe('Extension Tests', () => {
 
       assert(fsStub.promises.writeFile.calledOnce);
       const writtenConfig = JSON.parse(fsStub.promises.writeFile.firstCall.args[1]);
-      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, ['-y', 'mcpbrowser@latest']);
+      assert.deepStrictEqual(writtenConfig.servers.MCPBrowser.args, [
+        '-y',
+        '--allow-remote=all',
+        'mcpbrowser@latest',
+      ]);
     });
 
     it('surfaces malformed mcp.json without failing activation', async () => {
@@ -733,7 +800,11 @@ describe('Extension Tests', () => {
       await realFsExtension.configureMcpBrowser();
 
       let config = JSON.parse(await fsNative.readFile(mcpPath, 'utf8'));
-      assert.deepStrictEqual(config.servers.MCPBrowser.args, ['-y', 'mcpbrowser@latest']);
+      assert.deepStrictEqual(config.servers.MCPBrowser.args, [
+        '-y',
+        '--allow-remote=all',
+        'mcpbrowser@latest',
+      ]);
       assert.strictEqual(config.servers.ExistingServer.url, 'https://example.test/mcp');
       assert.deepStrictEqual(config.inputs, []);
 

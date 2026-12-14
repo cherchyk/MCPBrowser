@@ -11,11 +11,13 @@ This configuration works in most MCP clients. Client-specific instructions follo
   "mcpServers": {
     "mcpbrowser": {
       "command": "npx",
-      "args": ["-y", "mcpbrowser@latest"]
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
     }
   }
 }
 ```
+
+> **npm 12 and registry proxies:** The examples include `--allow-remote=all` so npm can download packages when your configured registry serves tarballs from another hostname. This permits remote package URLs, including dependencies, for that invocation only; it does not change global npm settings or select a different registry. Use only with trusted download hosts and your organization's approval. For older configurations that fail with `EALLOWREMOTE`, see [troubleshooting](../README.md#troubleshooting).
 
 ## Clients
 
@@ -47,7 +49,7 @@ Add via the Amp VS Code extension settings screen or by updating your settings.j
 "amp.mcpServers": {
   "mcpbrowser": {
     "command": "npx",
-    "args": ["-y", "mcpbrowser@latest"]
+    "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
   }
 }
 ```
@@ -55,7 +57,7 @@ Add via the Amp VS Code extension settings screen or by updating your settings.j
 **Amp CLI Setup:**
 
 ```bash
-amp mcp add mcpbrowser -- npx -y mcpbrowser@latest
+amp mcp add mcpbrowser -- npx -y --allow-remote=all mcpbrowser@latest
 ```
 
 ### Claude Code
@@ -63,7 +65,7 @@ amp mcp add mcpbrowser -- npx -y mcpbrowser@latest
 Use the Claude Code CLI to add the MCPBrowser MCP server:
 
 ```bash
-claude mcp add mcpbrowser --scope user -- npx -y mcpbrowser@latest
+claude mcp add mcpbrowser --scope user -- npx -y --allow-remote=all mcpbrowser@latest
 ```
 
 Verify it's working:
@@ -75,7 +77,7 @@ claude mcp list
 You should see:
 
 ```
-mcpbrowser: npx -y mcpbrowser@latest - ✓ Connected
+mcpbrowser: npx -y --allow-remote=all mcpbrowser@latest - ✓ Connected
 ```
 
 ### Claude Desktop
@@ -90,7 +92,7 @@ Add to your config file (create it if it doesn't exist):
   "mcpServers": {
     "mcpbrowser": {
       "command": "npx",
-      "args": ["-y", "mcpbrowser@latest"]
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
     }
   }
 }
@@ -111,7 +113,7 @@ Add the following to your [`cline_mcp_settings.json`](https://docs.cline.bot/mcp
       "type": "stdio",
       "command": "npx",
       "timeout": 30,
-      "args": ["-y", "mcpbrowser@latest"],
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"],
       "disabled": false
     }
   }
@@ -123,7 +125,7 @@ Add the following to your [`cline_mcp_settings.json`](https://docs.cline.bot/mcp
 Use the Codex CLI to add the MCPBrowser MCP server:
 
 ```bash
-codex mcp add mcpbrowser npx "-y" "mcpbrowser@latest"
+codex mcp add mcpbrowser npx "-y" "--allow-remote=all" "mcpbrowser@latest"
 ```
 
 Alternatively, create or edit the configuration file `~/.codex/config.toml` and add:
@@ -131,7 +133,7 @@ Alternatively, create or edit the configuration file `~/.codex/config.toml` and 
 ```toml
 [mcp_servers.mcpbrowser]
 command = "npx"
-args = ["-y", "mcpbrowser@latest"]
+args = ["-y", "--allow-remote=all", "mcpbrowser@latest"]
 ```
 
 For more information, see the [Codex MCP documentation](https://github.com/openai/codex/blob/main/codex-rs/config.md#mcp_servers).
@@ -146,13 +148,13 @@ Use the Copilot CLI to interactively add the MCPBrowser MCP server:
 
 When prompted, enter the following values:
 
-| Field                     | Value                      |
-| ------------------------- | -------------------------- |
-| **Server Name**           | `mcpbrowser`               |
-| **Server Type**           | `1` (Local)                |
-| **Command**               | `npx -y mcpbrowser@latest` |
-| **Environment Variables** | _(leave empty)_            |
-| **Tools**                 | `*`                        |
+| Field                     | Value                                         |
+| ------------------------- | --------------------------------------------- |
+| **Server Name**           | `mcpbrowser`                                  |
+| **Server Type**           | `1` (Local)                                   |
+| **Command**               | `npx -y --allow-remote=all mcpbrowser@latest` |
+| **Environment Variables** | _(leave empty)_                               |
+| **Tools**                 | `*`                                           |
 
 Alternatively, create or edit the configuration file `~/.copilot/mcp-config.json` and add:
 
@@ -163,7 +165,7 @@ Alternatively, create or edit the configuration file `~/.copilot/mcp-config.json
       "type": "local",
       "command": "npx",
       "tools": ["*"],
-      "args": ["-y", "mcpbrowser@latest"]
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
     }
   }
 }
@@ -175,18 +177,18 @@ For more information, see the [Copilot CLI documentation](https://docs.github.co
 
 ### Cursor
 
-[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=MCPBrowser&config=eyJjb21tYW5kIjoibnB4IC15IG1jcGJyb3dzZXJAbGF0ZXN0In0%3D)
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=MCPBrowser&config=eyJjb21tYW5kIjoibnB4IC15IC0tYWxsb3ctcmVtb3RlPWFsbCBtY3Bicm93c2VyQGxhdGVzdCJ9)
 
 **Or install manually:**
 
-Go to `Cursor Settings` -> `MCP` -> `Add new MCP Server`. Name to your liking, use `command` type with the command `npx -y mcpbrowser@latest`. You can also verify config or add command like arguments via clicking `Edit`.
+Go to `Cursor Settings` -> `MCP` -> `Add new MCP Server`. Name to your liking, use `command` type with the command `npx -y --allow-remote=all mcpbrowser@latest`. You can also verify config or add command like arguments via clicking `Edit`.
 
 ### Factory
 
 Use the Factory CLI to add the MCPBrowser MCP server:
 
 ```bash
-droid mcp add mcpbrowser "npx -y mcpbrowser@latest"
+droid mcp add mcpbrowser "npx -y --allow-remote=all mcpbrowser@latest"
 ```
 
 Alternatively, type `/mcp` within Factory droid to open an interactive UI for managing MCP servers.
@@ -199,11 +201,11 @@ Follow the MCP install [guide](https://github.com/google-gemini/gemini-cli/blob/
 
 ### Goose
 
-[![Install in Goose](https://block.github.io/goose/img/extension-install-dark.svg)](https://block.github.io/goose/extension?cmd=npx&arg=-y&arg=mcpbrowser%40latest&id=mcpbrowser&name=MCPBrowser&description=Browser%20automation%20MCP%20server%20using%20Chrome%2FEdge)
+[![Install in Goose](https://block.github.io/goose/img/extension-install-dark.svg)](https://block.github.io/goose/extension?cmd=npx&arg=-y&arg=--allow-remote%3Dall&arg=mcpbrowser%40latest&id=mcpbrowser&name=MCPBrowser&description=Browser%20automation%20MCP%20server%20using%20Chrome%2FEdge)
 
 **Or install manually:**
 
-Go to `Advanced settings` -> `Extensions` -> `Add custom extension`. Name to your liking, use type `STDIO`, and set the `command` to `npx -y mcpbrowser@latest`. Click "Add Extension".
+Go to `Advanced settings` -> `Extensions` -> `Add custom extension`. Name to your liking, use type `STDIO`, and set the `command` to `npx -y --allow-remote=all mcpbrowser@latest`. Click "Add Extension".
 
 ### Kiro
 
@@ -214,7 +216,7 @@ Follow the MCP Servers [documentation](https://kiro.dev/docs/mcp/). For example 
   "mcpServers": {
     "mcpbrowser": {
       "command": "npx",
-      "args": ["-y", "mcpbrowser@latest"]
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
     }
   }
 }
@@ -222,7 +224,7 @@ Follow the MCP Servers [documentation](https://kiro.dev/docs/mcp/). For example 
 
 ### LM Studio
 
-[![Add MCP Server mcpbrowser to LM Studio](https://files.lmstudio.ai/deeplink/mcp-install-light.svg)](https://lmstudio.ai/install-mcp?name=mcpbrowser&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm1jcGJyb3dzZXJAbGF0ZXN0Il19)
+[![Add MCP Server mcpbrowser to LM Studio](https://files.lmstudio.ai/deeplink/mcp-install-light.svg)](https://lmstudio.ai/install-mcp?name=mcpbrowser&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIi0tYWxsb3ctcmVtb3RlPWFsbCIsIm1jcGJyb3dzZXJAbGF0ZXN0Il19)
 
 **Or install manually:**
 
@@ -238,7 +240,7 @@ Follow the MCP Servers [documentation](https://opencode.ai/docs/mcp-servers/). F
   "mcp": {
     "mcpbrowser": {
       "type": "local",
-      "command": ["npx", "-y", "mcpbrowser@latest"],
+      "command": ["npx", "-y", "--allow-remote=all", "mcpbrowser@latest"],
       "enabled": true
     }
   }
@@ -250,7 +252,7 @@ Follow the MCP Servers [documentation](https://opencode.ai/docs/mcp-servers/). F
 [OpenClaw](https://openclaw.ai/) is a personal AI assistant that runs on your devices. Add MCPBrowser using the CLI:
 
 ```bash
-openclaw mcp add mcpbrowser -- npx -y mcpbrowser@latest
+openclaw mcp add mcpbrowser -- npx -y --allow-remote=all mcpbrowser@latest
 ```
 
 Verify it's working:
@@ -269,8 +271,8 @@ Click `Save`.
 
 ### VS Code (GitHub Copilot)
 
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
-[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5)](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522--allow-remote%253Dall%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5)](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522--allow-remote%253Dall%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
 
 **Or install manually:**
 
@@ -278,7 +280,7 @@ Follow the MCP install [guide](https://code.visualstudio.com/docs/copilot/chat/m
 
 ```bash
 # For VS Code
-code --add-mcp '{"name":"mcpbrowser","command":"npx","args":["-y","mcpbrowser@latest"]}'
+code --add-mcp '{"name":"mcpbrowser","command":"npx","args":["-y","--allow-remote=all","mcpbrowser@latest"]}'
 ```
 
 After installation, the MCPBrowser MCP server will be available for use with your AI agent in VS Code.
