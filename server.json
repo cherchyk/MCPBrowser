@@ -14,12 +14,19 @@
     "source": "github",
     "subfolder": "MCPBrowser"
   },
-  "version": "1.10.112",
+  "version": "1.10.113",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "mcpbrowser",
-      "version": "1.10.112",
+      "version": "1.10.113",
+      "runtimeHint": "npx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "--allow-remote=all"
+        }
+      ],
       "transport": {
         "type": "stdio"
       }

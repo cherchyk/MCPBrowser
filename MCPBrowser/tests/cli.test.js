@@ -81,6 +81,14 @@ await test('--help should print usage and exit 0', async () => {
   assert.ok(stdout.includes('USAGE'), 'Should include USAGE section');
   assert.ok(stdout.includes('fetch'), 'Should mention fetch command');
   assert.ok(stdout.includes('screenshot'), 'Should mention screenshot command');
+  const registration = JSON.parse(
+    stdout.split('\n').find((line) => line.trim().startsWith('{ "mcpServers"')),
+  );
+  assert.deepStrictEqual(registration.mcpServers.mcpbrowser.args, [
+    '-y',
+    '--allow-remote=all',
+    'mcpbrowser@latest',
+  ]);
 });
 
 await test('-h should also print help', async () => {

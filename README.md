@@ -81,14 +81,16 @@ Add this configuration to your MCP client, or use a VS Code install button below
   "mcpServers": {
     "mcpbrowser": {
       "command": "npx",
-      "args": ["-y", "mcpbrowser@latest"]
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"]
     }
   }
 }
 ```
 
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
-[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5)](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522--allow-remote%253Dall%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5)](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522mcpbrowser%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522--allow-remote%253Dall%2522%252C%2522mcpbrowser%2540latest%2522%255D%257D)
+
+The examples include `--allow-remote=all` for npm 12 compatibility with registries that serve tarballs from another hostname. This permits remote package URLs, including dependencies, for that invocation only; it does not change global npm settings or select a different registry. Use only with trusted download hosts and your organization's approval.
 
 For client-specific setup, see the [installation guide](docs/INSTALLATION.md), including Claude, Copilot CLI, Cursor, and the VS Code extension.
 
@@ -479,6 +481,24 @@ Environment variables for advanced setup:
 - Keep the browser tab open (default behavior)
 - Use the same domain for related requests
 
+**EALLOWREMOTE error with npm 12 / registry proxies?**
+
+npm 12 defaults to `allow-remote=none`. If your registry or corporate proxy serves package tarballs from a different hostname, npm can refuse the download with `EALLOWREMOTE` and `Fetching packages of type "remote" have been disabled`. The server never starts, so an MCP client such as Microsoft Scout may report that the process exited before completing the initialize handshake.
+
+Current registration examples include the flag below. If an older configuration encounters this error and your organization's policy permits the package's download host, update its command to:
+
+```bash
+npx -y --allow-remote=all mcpbrowser@latest
+```
+
+In an MCP configuration, keep `"command": "npx"` and change the arguments to:
+
+```json
+["-y", "--allow-remote=all", "mcpbrowser@latest"]
+```
+
+Restart or reconnect the MCP server after updating its configuration. This option allows remote package URLs for that invocation, including dependencies; it does not change global npm settings. Only use it with trusted download hosts and your organization's approval. If policy prohibits it, ask your registry administrator for an approved configuration instead.
+
 **E401 error with `npx` / private npm registry?**
 
 If your project has a `.npmrc` that points to a private registry (e.g., Azure Artifacts, GitHub Packages, Artifactory), `npx` will try to fetch `mcpbrowser` from that registry instead of npmjs.org and fail with `E401`.
@@ -490,7 +510,7 @@ If your project has a `.npmrc` that points to a private registry (e.g., Azure Ar
   "mcpServers": {
     "mcpbrowser": {
       "command": "npx",
-      "args": ["-y", "mcpbrowser@latest"],
+      "args": ["-y", "--allow-remote=all", "mcpbrowser@latest"],
       "env": {
         "npm_config_registry": "https://registry.npmjs.org"
       }
@@ -502,7 +522,7 @@ If your project has a `.npmrc` that points to a private registry (e.g., Azure Ar
 **Alternative:** Install globally to skip `npx` entirely:
 
 ```bash
-npm install -g mcpbrowser
+npm install -g --allow-remote=all mcpbrowser
 ```
 
 Then use `"command": "mcpbrowser"` with no `args` in your MCP config.
